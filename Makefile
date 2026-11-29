@@ -32,7 +32,7 @@ DOCKER_RUN_CMD := docker run --env ostype=$(OSTYPE) -v ${PWD}:$(DOCKER_GO_SERVIC
 BUILD_BINARY_CMD := VERSION=${VERSION} ./hack/scripts/build.sh
 BUILD_IMAGE_CMD := IMAGE_VERSION=${VERSION} ./hack/scripts/build-image.sh
 CI_RELEASE_CMD := ./hack/scripts/ci-release.sh
-DEPS_CMD := GO111MODULE=on go mod tidy && GO111MODULE=on go mod vendor
+DEPS_CMD := go mod tidy && go mod vendor
 
 
 # The default action of this Makefile is to build the development docker image

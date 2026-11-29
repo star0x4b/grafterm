@@ -1,4 +1,4 @@
-FROM golang:1.12-alpine
+FROM golang:1.27.4-alpine
 
 ARG ostype=Linux
 
@@ -6,11 +6,6 @@ RUN apk --no-cache add \
     g++ \
     git \
     bash
-
-ENV GOPROXY=https://gocenter.io
-
-# Mock creator
-RUN go get -u github.com/vektra/mockery/.../
 
 # Create user
 ARG uid=1000
