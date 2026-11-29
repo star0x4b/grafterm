@@ -26,7 +26,7 @@ Download the binaries from [releases]
 
 ## Running options
 
-Exit with `q` or `Esc`
+Exit with `q`, `Esc` or `Ctrl+C`
 
 ### Simple
 

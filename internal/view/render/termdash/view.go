@@ -8,7 +8,7 @@ import (
 	"github.com/mum4k/termdash/container"
 	"github.com/mum4k/termdash/container/grid"
 	"github.com/mum4k/termdash/keyboard"
-	"github.com/mum4k/termdash/terminal/termbox"
+	"github.com/mum4k/termdash/terminal/tcell"
 	"github.com/mum4k/termdash/terminal/terminalapi"
 
 	"github.com/slok/grafterm/internal/model"
@@ -37,14 +37,14 @@ type termDashboard struct {
 	cancel  func()
 
 	// Term fields.
-	terminal *termbox.Terminal
+	terminal *tcell.Terminal
 }
 
 // NewTermDashboard returns a new terminal view, it accepts a cancel function that will
 // be called when the terminal rendered quit function is called. This is required because
 // the events now are captured by the rendered terminal.
 func NewTermDashboard(cancel func(), logger log.Logger) (render.Renderer, error) {
-	t, err := termbox.New()
+	t, err := tcell.New()
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,8 @@ func (t *termDashboard) LoadDashboard(ctx context.Context, gr *graftermgrid.Grid
 
 	go func() {
 		quitter := func(k *terminalapi.Keyboard) {
-			if k.Key == 'q' || k.Key == 'Q' || k.Key == keyboard.KeyEsc {
+			// tcell delivers Ctrl+C as a key event (raw mode), not SIGINT.
+			if k.Key == 'q' || k.Key == 'Q' || k.Key == keyboard.KeyEsc || k.Key == keyboard.KeyCtrlC {
 				t.cancel()
 			}
 		}

@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Go 1.26 minimum; all dependencies updated (fixes GO-2022-0956, GO-2021-0061, GO-2020-0036 in `gopkg.in/yaml.v2` and GO-2022-0322 in `prometheus/client_golang`).
+- `kingpin` moved to `github.com/alecthomas/kingpin/v2`; boolean flags are listed as `--[no-]flag` in help.
+- Mocks regenerated with mockery v2.53.8, run via `go run` from `go generate`.
+- Dev Docker image and CircleCI moved off Go 1.12 and the retired `gocenter.io` proxy.
+- Terminal backend switched from termbox-go (no longer developed) to tcell.
+
+### Added
+
+- Quit with `Ctrl+C` (in addition to `q` and `Esc`).
+
+### Fixed
+
+- Gauge colour change no longer copies a termdash `Donut` (and its mutex) over the live widget.
+
 ## [0.2.0] - 2019-07-26
 
 ### Added
