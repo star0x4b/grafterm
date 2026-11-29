@@ -7,11 +7,11 @@ if [ -z ${IMAGE_VERSION} ]; then
     exit 1
 fi
 
-REPOSITORY="slok/"
+REPOSITORY="star0x4b/"
 IMAGE="grafterm"
 
 
 docker build \
-    --build-arg operator=${OPERATOR} \
+    --build-arg VERSION=${IMAGE_VERSION} \
     -t ${REPOSITORY}${IMAGE}:${IMAGE_VERSION} \
     -f ./docker/prod/Dockerfile .
