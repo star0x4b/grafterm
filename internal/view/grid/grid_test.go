@@ -385,6 +385,59 @@ func TestGrid(t *testing.T) {
 			},
 			expErr: false,
 		},
+		{
+			name: "On fixed grids a widget with height spans rows and its neighbours stack in a column.",
+			grid: func() (*grid.Grid, error) {
+				widgets := []model.Widget{
+					model.Widget{GridPos: model.GridPos{Y: 0, X: 0, W: 25}},
+					model.Widget{GridPos: model.GridPos{Y: 1, X: 0, W: 25}},
+					model.Widget{GridPos: model.GridPos{Y: 2, X: 0, W: 25}},
+					model.Widget{GridPos: model.GridPos{Y: 0, X: 25, W: 50, H: 3}},
+				}
+
+				return grid.NewFixedGrid(100, widgets)
+			},
+			exp: &grid.Grid{
+				MaxWidth:  100,
+				MaxHeight: 3,
+				Rows: []*grid.Row{
+					&grid.Row{
+						PercentSize: 100,
+						Elements: []*grid.Element{
+							&grid.Element{
+								PercentSize: 25,
+								Rows: []*grid.Row{
+									&grid.Row{PercentSize: 33, Elements: []*grid.Element{&grid.Element{PercentSize: 100, Widget: model.Widget{GridPos: model.GridPos{Y: 0, X: 0, W: 25}}}}},
+									&grid.Row{PercentSize: 33, Elements: []*grid.Element{&grid.Element{PercentSize: 100, Widget: model.Widget{GridPos: model.GridPos{Y: 1, X: 0, W: 25}}}}},
+									&grid.Row{PercentSize: 33, Elements: []*grid.Element{&grid.Element{PercentSize: 100, Widget: model.Widget{GridPos: model.GridPos{Y: 2, X: 0, W: 25}}}}},
+								},
+							},
+							&grid.Element{
+								PercentSize: 50,
+								Widget:      model.Widget{GridPos: model.GridPos{Y: 0, X: 25, W: 50, H: 3}},
+							},
+							&grid.Element{
+								Empty:       true,
+								PercentSize: 25,
+							},
+						},
+					},
+				},
+			},
+			expErr: false,
+		},
+		{
+			name: "On fixed grids overlapping widgets should fail.",
+			grid: func() (*grid.Grid, error) {
+				widgets := []model.Widget{
+					model.Widget{GridPos: model.GridPos{Y: 0, X: 0, W: 50, H: 2}},
+					model.Widget{GridPos: model.GridPos{Y: 1, X: 25, W: 50}},
+				}
+
+				return grid.NewFixedGrid(100, widgets)
+			},
+			expErr: true,
+		},
 	}
 
 	for _, test := range tests {

@@ -107,6 +107,17 @@ Adaptive grids ignore widget's `gridPos.x` and `gridPos.y` and only check the wi
 
 Fixed grids need that the widget have the `x`, `y` and `w`, are more flexible because you can leave spaces between widgets but need all the data so the widget can be placed on the grid.
 
+On fixed grids a widget can also set `h`, its height in rows (default `1`), to span several rows. The widgets next to it stack in a column, for example three singlestats on the left of full-height graphs:
+
+```json
+{ "gridPos": { "x": 0, "y": 0, "w": 25 } },
+{ "gridPos": { "x": 0, "y": 1, "w": 25 } },
+{ "gridPos": { "x": 0, "y": 2, "w": 25 } },
+{ "gridPos": { "x": 25, "y": 0, "w": 75, "h": 3 } }
+```
+
+Widgets must not overlap.
+
 ### Variables
 
 Some strings on the dashboard can be templated (for now only queries and graph labels), here comes the utility of the variables.

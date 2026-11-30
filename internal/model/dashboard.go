@@ -74,8 +74,9 @@ type GridPos struct {
 	Y int `json:"y,omitempty"`
 	// W represents the width of the widget (same unit as X).
 	W int `json:"w,omitempty"`
-	// TODO(slok): H represents the height of the widget (same unit as Y).
-	// H int `json:"h,omitempty"`
+	// H represents the height of the widget in rows (same unit as Y).
+	// Only used by fixed grids, 0 means 1 row.
+	H int `json:"h,omitempty"`
 }
 
 // WidgetSource will tell what kind of widget is.
@@ -262,12 +263,8 @@ func (g GridPos) validate(gr Grid) error {
 		return fmt.Errorf("widget grid position should have a width")
 	}
 
-	if gr.FixedWidgets && g.X <= 0 {
-		return fmt.Errorf("widget grid position in a fixed grid should have am X position")
-	}
-
-	if gr.FixedWidgets && g.Y <= 0 {
-		return fmt.Errorf("widget grid position in a fixed grid should have am Y position")
+	if gr.FixedWidgets && (g.X < 0 || g.Y < 0 || g.H < 0) {
+		return fmt.Errorf("widget grid position in a fixed grid can't have a negative X, Y or H")
 	}
 
 	return nil

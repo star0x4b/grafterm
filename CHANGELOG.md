@@ -13,10 +13,12 @@
 ### Added
 
 - Quit with `Ctrl+C` (in addition to `q` and `Esc`).
+- Fixed grid widgets can span rows with `gridPos.h`.
 - Production Docker image (`docker/prod/Dockerfile`, distroless, non-root, multi-arch) built by `make build-image`.
 
 ### Fixed
 
+- Fixed grids accept widgets at `x: 0` / `y: 0` (the left and top edge).
 - Gauge colour change no longer copies a termdash `Donut` (and its mutex) over the live widget.
 
 ## [0.2.0] - 2019-07-26

@@ -176,24 +176,24 @@ func TestValidateDashboard(t *testing.T) {
 			expErr: true,
 		},
 		{
-			name: "A widget grid position with fixed grid, Y is required.",
+			name: "A widget grid position with fixed grid, X can't be negative.",
 			dashboard: func() model.Dashboard {
 				d := getBaseDashboard()
 				d.Grid.FixedWidgets = true
 				w := d.Widgets[0]
-				w.GridPos.X = 0
+				w.GridPos.X = -1
 				d.Widgets[0] = w
 				return d
 			},
 			expErr: true,
 		},
 		{
-			name: "A widget grid position with fixed grid, Y is required.",
+			name: "A widget grid position with fixed grid, Y can't be negative.",
 			dashboard: func() model.Dashboard {
 				d := getBaseDashboard()
 				d.Grid.FixedWidgets = true
 				w := d.Widgets[0]
-				w.GridPos.Y = 0
+				w.GridPos.Y = -1
 				d.Widgets[0] = w
 				return d
 			},
