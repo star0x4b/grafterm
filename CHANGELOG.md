@@ -13,6 +13,7 @@
 ### Added
 
 - Quit with `Ctrl+C` (in addition to `q` and `Esc`).
+- Production Docker image (`docker/prod/Dockerfile`, distroless, non-root, multi-arch) built by `make build-image`.
 
 ### Fixed
 
