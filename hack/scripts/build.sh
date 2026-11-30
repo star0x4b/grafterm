@@ -10,24 +10,29 @@ goarch=amd64
 goos=linux
 goarm=7
 
-if [ $ostype == 'Linux' ]; then
+# Default to the machine we run on (`uname` gives Linux/Darwin).
+ostype=${ostype:-$(uname -s)}
+
+if [ "$ostype" == 'Linux' ]; then
     echo "Building linux release..."
     goos=linux
     binary_ext=-linux-amd64
-elif [ $ostype == 'Darwin' ]; then
-    echo "Building darwin release..."
+elif [ "$ostype" == 'Darwin' ]; then
+    # Native arch (arm64 on Apple silicon, amd64 on Intel); override with goarch_darwin=amd64.
     goos=darwin
-    binary_ext=-darwin-amd64
-elif [ $ostype == 'Windows' ]; then
+    goarch=${goarch_darwin:-$(go env GOHOSTARCH)}
+    echo "Building darwin ${goarch} release..."
+    binary_ext=-darwin-${goarch}
+elif [ "$ostype" == 'Windows' ]; then
     echo "Building windows release..."
     goos=windows
     binary_ext=-windows-amd64.exe
-elif [ $ostype == 'ARM64' ]; then
+elif [ "$ostype" == 'ARM64' ]; then
     echo "Building ARM64 release..."
     goos=linux
     goarch=arm64
     binary_ext=-linux-arm64
-elif [ $ostype == 'ARM' ]; then
+elif [ "$ostype" == 'ARM' ]; then
     echo "Building ARM release..."
     goos=linux
     goarch=arm
