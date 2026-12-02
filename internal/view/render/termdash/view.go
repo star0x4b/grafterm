@@ -97,30 +97,19 @@ func (t *termDashboard) LoadDashboard(ctx context.Context, gr *graftermgrid.Grid
 
 func (t *termDashboard) gridLayout(gr *graftermgrid.Grid) ([]container.Option, error) {
 	builder := grid.New()
+	builder.Add(t.rowsLayout(gr.Rows)...)
+	return builder.Build()
+}
 
+// rowsLayout places the rows, and recursively the rows nested in a column
+// (fixed grid widgets that span more than one row).
+func (t *termDashboard) rowsLayout(rows []*graftermgrid.Row) []grid.Element {
 	// Create the rendering widgets.
 	rowsElements := [][]grid.Element{}
-	for _, row := range gr.Rows {
+	for _, row := range rows {
 		rowElements := []grid.Element{}
 		totalFilled := 0
 		for _, rowElement := range row.Elements {
-			cfg := rowElement.Widget
-
-			// New widget.
-			var element grid.Element
-			if !rowElement.Empty {
-				widget, err := t.newWidget(cfg)
-				if err != nil {
-					t.logger.Errorf("error creating widget: %s", err)
-					continue
-				}
-				// Add widget to the tracked widgets so the app can control them.
-				t.widgets = append(t.widgets, widget)
-
-				// Get the grid.Element from our widget and place on the grid.
-				element = widget.(elementer).getElement()
-			}
-
 			// Fix the size on the last element.
 			// Termdash does not allow a column greater than 99, we have
 			// used percents (0-100), so we remove a 1% from the last element.
@@ -130,10 +119,28 @@ func (t *termDashboard) gridLayout(gr *graftermgrid.Grid) ([]container.Option, e
 			if totalFilled+elementPerc >= 100 {
 				elementPerc--
 			}
-			totalFilled += elementPerc
 
 			// Place it on the row.
-			element = grid.ColWidthPerc(elementPerc, element)
+			var element grid.Element
+			switch {
+			case len(rowElement.Rows) > 0:
+				element = grid.ColWidthPerc(elementPerc, t.rowsLayout(rowElement.Rows)...)
+			case !rowElement.Empty:
+				cfg := rowElement.Widget
+				widget, err := t.newWidget(cfg)
+				if err != nil {
+					t.logger.Errorf("error creating widget: %s", err)
+					continue
+				}
+				// Add widget to the tracked widgets so the app can control them.
+				t.widgets = append(t.widgets, widget)
+
+				// Get the grid.Element from our widget and place on the grid.
+				element = grid.ColWidthPerc(elementPerc, widget.(elementer).getElement())
+			default:
+				element = grid.ColWidthPerc(elementPerc, nil)
+			}
+			totalFilled += elementPerc
 			rowElements = append(rowElements, element)
 		}
 		rowsElements = append(rowsElements, rowElements)
@@ -142,7 +149,7 @@ func (t *termDashboard) gridLayout(gr *graftermgrid.Grid) ([]container.Option, e
 	// Add rows to grid.
 	var gridElements []grid.Element
 	totalFilled := 0
-	for i, row := range gr.Rows {
+	for i, row := range rows {
 		rowElements := rowsElements[i]
 		rowPerc := row.PercentSize
 		// Fix the size on the last element.
@@ -160,11 +167,7 @@ func (t *termDashboard) gridLayout(gr *graftermgrid.Grid) ([]container.Option, e
 		gridElements = append(gridElements, rowElement)
 	}
 
-	// Add rows.
-	builder.Add(gridElements...)
-
-	// Get the layout from the grid.
-	return builder.Build()
+	return gridElements
 }
 
 func (t *termDashboard) newWidget(widgetcfg model.Widget) (render.Widget, error) {
